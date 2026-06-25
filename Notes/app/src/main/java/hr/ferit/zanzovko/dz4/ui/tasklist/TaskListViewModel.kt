@@ -8,37 +8,41 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import hr.ferit.zanzovko.dz4.data.model.Task
 import hr.ferit.zanzovko.dz4.data.repository.TaskRepository
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class TaskListViewModel(
     private val repository: TaskRepository
 ) : ViewModel() {
 
-    var tasks by mutableStateOf<List<Task>>(emptyList())
-        private set
+    val tasks: StateFlow<List<Task>> = repository.observeTasks()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
 
-    var isLoading by mutableStateOf(false)
+    var isSyncing by mutableStateOf(false)
         private set
 
     var errorMessage by mutableStateOf<String?>(null)
         private set
 
-    fun loadTasks() {
+    fun sync() {
         viewModelScope.launch {
-            isLoading = true
+            isSyncing = true
             errorMessage = null
-            repository.getAllTasks()
-                .onSuccess { tasks = it }
-                .onFailure { errorMessage = "Greška pri dohvaćanju taskova" }
-            isLoading = false
+            repository.syncTasks()
+                .onFailure { errorMessage = "Sinkronizacija nije uspjela (offline?)" }
+            isSyncing = false
         }
     }
 
     fun deleteTask(id: String) {
         viewModelScope.launch {
             repository.deleteTask(id)
-                .onSuccess { loadTasks() }
-                .onFailure { errorMessage = "Brisanje nije uspjelo" }
         }
     }
 }

@@ -68,7 +68,7 @@ class EditTaskViewModel(
             isSaving = true
             errorMessage = null
             val result = if (isNewTask) {
-                repository.createTask(title, body).map { }
+                repository.createTask(title, body)
             } else {
                 repository.updateTask(taskId!!, title, body)
             }

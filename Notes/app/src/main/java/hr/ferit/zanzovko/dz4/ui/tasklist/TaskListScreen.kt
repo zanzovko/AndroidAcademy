@@ -28,6 +28,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,8 +53,10 @@ fun TaskListScreen(
         factory = TaskListViewModelFactory(AppContainer.taskRepository)
     )
 
+    val tasks by viewModel.tasks.collectAsState()
+
     LaunchedEffect(Unit) {
-        viewModel.loadTasks()
+        viewModel.sync()
     }
 
     var taskToDelete by remember { mutableStateOf<Task?>(null) }
@@ -79,11 +82,11 @@ fun TaskListScreen(
                 .padding(paddingValues)
         ) {
             when {
-                viewModel.isLoading && viewModel.tasks.isEmpty() -> {
+                viewModel.isSyncing && tasks.isEmpty() -> {
                     CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 }
 
-                viewModel.errorMessage != null && viewModel.tasks.isEmpty() -> {
+                viewModel.errorMessage != null && tasks.isEmpty() -> {
                     Text(
                         text = viewModel.errorMessage!!,
                         color = MaterialTheme.colorScheme.error,
@@ -91,7 +94,7 @@ fun TaskListScreen(
                     )
                 }
 
-                viewModel.tasks.isEmpty() -> {
+                tasks.isEmpty() -> {
                     Text(
                         text = "Nema taskova. Dodaj prvi pomoću +",
                         color = Color.Gray,
@@ -107,7 +110,7 @@ fun TaskListScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         contentPadding = PaddingValues(vertical = 8.dp)
                     ) {
-                        items(viewModel.tasks, key = { it.id }) { task ->
+                        items(tasks, key = { it.id }) { task ->
                             TaskItem(
                                 task = task,
                                 onClick = { onTaskClick(task.id) },
