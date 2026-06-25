@@ -1,5 +1,6 @@
 package hr.ferit.zanzovko.dz4
 
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -14,8 +15,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import hr.ferit.zanzovko.dz4.DZ4.NoteEditScreen
-import hr.ferit.zanzovko.dz4.DZ4.NotesListScreen
+import hr.ferit.zanzovko.dz4.ui.login.LoginScreen
+import hr.ferit.zanzovko.dz4.ui.taskedit.EditTaskScreen
+import hr.ferit.zanzovko.dz4.ui.tasklist.TaskListScreen
 import hr.ferit.zanzovko.dz4.ui.theme.DZ3Theme
 
 class MainActivity : ComponentActivity() {
@@ -28,42 +30,61 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    NotesApp()
+                    TaskieApp()
                 }
             }
         }
     }
 }
 
-
-
 @Composable
-fun NotesApp() {
+fun TaskieApp() {
     val navController = rememberNavController()
 
     NavHost(
         navController = navController,
-        startDestination = "notes_list"
+        startDestination = "login"
     ) {
-        composable(route = "notes_list") {
-            NotesListScreen(
-                onAddClick = {
-                    navController.navigate("note_edit/-1")
-                },
-                onNoteClick = { noteId ->
-                    navController.navigate("note_edit/$noteId")
+        // 1. LOGIN -> uspješna prijava vodi na listu taskova
+        composable(route = "login") {
+            LoginScreen(
+                onLoginSuccess = {
+                    navController.navigate("task_list") {
+                        // makni login s back stacka da se "nazad" ne vrati na prijavu
+                        popUpTo("login") { inclusive = true }
+                    }
                 }
             )
         }
 
-        composable(
-            route = "note_edit/{noteId}",
-            arguments = listOf(navArgument("noteId") { type = NavType.IntType })
-        ) { backStackEntry ->
-            val noteId = backStackEntry.arguments?.getInt("noteId") ?: -1
+        // 2. LISTA taskova
+        composable(route = "task_list") {
+            TaskListScreen(
+                onAddClick = {
+                    // novi task -> bez id-a
+                    navController.navigate("task_edit")
+                },
+                onTaskClick = { taskId ->
+                    // postojeći task -> proslijedi id (url-encoded za svaki slučaj)
+                    navController.navigate("task_edit?taskId=${Uri.encode(taskId)}")
+                }
+            )
+        }
 
-            NoteEditScreen(
-                noteId = noteId,
+        // 3./4. EDIT ekran: opcionalni taskId (prazan = novi task)
+        composable(
+            route = "task_edit?taskId={taskId}",
+            arguments = listOf(
+                navArgument("taskId") {
+                    type = NavType.StringType
+                    defaultValue = ""
+                }
+            )
+        ) { backStackEntry ->
+            val taskId = backStackEntry.arguments?.getString("taskId").orEmpty()
+
+            EditTaskScreen(
+                taskId = taskId,
                 onBackClick = { navController.popBackStack() },
                 onSaveSuccess = { navController.popBackStack() }
             )

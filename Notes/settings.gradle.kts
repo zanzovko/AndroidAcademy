@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "DZ4"
+rootProject.name = "Notes"
 include(":app")
  
