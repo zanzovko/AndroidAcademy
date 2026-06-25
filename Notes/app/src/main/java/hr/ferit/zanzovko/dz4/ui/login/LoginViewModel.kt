@@ -4,13 +4,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import hr.ferit.zanzovko.dz4.data.logging.AppLogger
 import hr.ferit.zanzovko.dz4.data.repository.TaskRepository
 import kotlinx.coroutines.launch
 
 class LoginViewModel(
-    private val repository: TaskRepository
+    private val repository: TaskRepository,
+    private val logger: AppLogger
 ) : ViewModel() {
 
     var username by mutableStateOf("")
@@ -44,18 +45,15 @@ class LoginViewModel(
             isLoading = true
             errorMessage = null
             repository.login(username, password)
-                .onSuccess { onSuccess() }
-                .onFailure { errorMessage = "Prijava nije uspjela. Provjerite podatke." }
+                .onSuccess {
+                    logger.logI("login: korisnik prijavljen")
+                    onSuccess()
+                }
+                .onFailure {
+                    logger.logE("login: prijava nije uspjela", it)
+                    errorMessage = "Prijava nije uspjela. Provjerite podatke."
+                }
             isLoading = false
         }
-    }
-}
-
-class LoginViewModelFactory(
-    private val repository: TaskRepository
-) : ViewModelProvider.Factory {
-    @Suppress("UNCHECKED_CAST")
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        return LoginViewModel(repository) as T
     }
 }

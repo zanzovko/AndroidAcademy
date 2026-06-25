@@ -4,14 +4,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import hr.ferit.zanzovko.dz4.data.logging.AppLogger
 import hr.ferit.zanzovko.dz4.data.repository.TaskRepository
 import kotlinx.coroutines.launch
 
 class EditTaskViewModel(
     private val repository: TaskRepository,
-    private val taskId: String?
+    private val taskId: String?,
+    private val logger: AppLogger
 ) : ViewModel() {
 
     val isNewTask: Boolean = taskId.isNullOrBlank()
@@ -46,7 +47,10 @@ class EditTaskViewModel(
                     title = it.title
                     body = it.body
                 }
-                .onFailure { errorMessage = "Greška pri dohvaćanju taska" }
+                .onFailure {
+                    logger.logE("loadTask: greška pri dohvaćanju", it)
+                    errorMessage = "Greška pri dohvaćanju taska"
+                }
             isLoading = false
         }
     }
@@ -68,24 +72,17 @@ class EditTaskViewModel(
             isSaving = true
             errorMessage = null
             val result = if (isNewTask) {
-                repository.createTask(title, body).map { }
+                repository.createTask(title, body)
             } else {
                 repository.updateTask(taskId!!, title, body)
             }
             isSaving = false
             result
                 .onSuccess { onSuccess() }
-                .onFailure { errorMessage = "Spremanje nije uspjelo" }
+                .onFailure {
+                    logger.logE("save: spremanje nije uspjelo", it)
+                    errorMessage = "Spremanje nije uspjelo"
+                }
         }
-    }
-}
-
-class EditTaskViewModelFactory(
-    private val repository: TaskRepository,
-    private val taskId: String?
-) : ViewModelProvider.Factory {
-    @Suppress("UNCHECKED_CAST")
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        return EditTaskViewModel(repository, taskId) as T
     }
 }

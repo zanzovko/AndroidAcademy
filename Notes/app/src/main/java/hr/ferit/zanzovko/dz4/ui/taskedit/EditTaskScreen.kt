@@ -27,8 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import hr.ferit.zanzovko.dz4.data.AppContainer
+import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,9 +37,7 @@ fun EditTaskScreen(
     onBackClick: () -> Unit,
     onSaveSuccess: () -> Unit
 ) {
-    val viewModel: EditTaskViewModel = viewModel(
-        factory = EditTaskViewModelFactory(AppContainer.taskRepository, taskId)
-    )
+    val viewModel: EditTaskViewModel = koinViewModel { parametersOf(taskId) }
 
     Scaffold(
         topBar = {
@@ -64,7 +62,6 @@ fun EditTaskScreen(
                 .padding(paddingValues)
         ) {
             if (viewModel.isLoading) {
-                // Dohvaćamo postojeći task za prefill
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             } else {
                 Column(

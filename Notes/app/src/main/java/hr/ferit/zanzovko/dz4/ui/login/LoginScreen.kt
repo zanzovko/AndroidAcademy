@@ -22,16 +22,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import hr.ferit.zanzovko.dz4.data.AppContainer
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun LoginScreen(
     onLoginSuccess: () -> Unit
 ) {
-    val viewModel: LoginViewModel = viewModel(
-        factory = LoginViewModelFactory(AppContainer.taskRepository)
-    )
+    val viewModel: LoginViewModel = koinViewModel()
 
     Column(
         modifier = Modifier
