@@ -14,14 +14,13 @@ object RetrofitInstance {
 
     fun create(tokenProvider: TokenProvider): TaskApiService {
         val json = Json {
-            ignoreUnknownKeys = true // ako server doda polja, ne pukne
+            ignoreUnknownKeys = true
         }
 
         val logging = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         }
 
-        // Interceptor koji na svaki zahtjev lijepi token (ako postoji)
         val authInterceptor = okhttp3.Interceptor { chain ->
             val original = chain.request()
             val token = tokenProvider.token

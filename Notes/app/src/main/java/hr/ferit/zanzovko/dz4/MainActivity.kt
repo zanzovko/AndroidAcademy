@@ -45,33 +45,27 @@ fun TaskieApp() {
         navController = navController,
         startDestination = "login"
     ) {
-        // 1. LOGIN -> uspješna prijava vodi na listu taskova
         composable(route = "login") {
             LoginScreen(
                 onLoginSuccess = {
                     navController.navigate("task_list") {
-                        // makni login s back stacka da se "nazad" ne vrati na prijavu
                         popUpTo("login") { inclusive = true }
                     }
                 }
             )
         }
 
-        // 2. LISTA taskova
         composable(route = "task_list") {
             TaskListScreen(
                 onAddClick = {
-                    // novi task -> bez id-a
                     navController.navigate("task_edit")
                 },
                 onTaskClick = { taskId ->
-                    // postojeći task -> proslijedi id (url-encoded za svaki slučaj)
                     navController.navigate("task_edit?taskId=${Uri.encode(taskId)}")
                 }
             )
         }
 
-        // 3./4. EDIT ekran: opcionalni taskId (prazan = novi task)
         composable(
             route = "task_edit?taskId={taskId}",
             arguments = listOf(

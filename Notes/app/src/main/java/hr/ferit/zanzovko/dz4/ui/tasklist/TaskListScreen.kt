@@ -52,12 +52,10 @@ fun TaskListScreen(
         factory = TaskListViewModelFactory(AppContainer.taskRepository)
     )
 
-    // Učitaj/osvježi listu kad se ekran pojavi (i pri povratku iz Edit ekrana)
     LaunchedEffect(Unit) {
         viewModel.loadTasks()
     }
 
-    // Task koji čeka potvrdu brisanja (null = dialog zatvoren)
     var taskToDelete by remember { mutableStateOf<Task?>(null) }
 
     Scaffold(
@@ -122,7 +120,6 @@ fun TaskListScreen(
         }
     }
 
-    // Dialog za potvrdu brisanja (dugi klik)
     val pending = taskToDelete
     if (pending != null) {
         AlertDialog(

@@ -14,7 +14,6 @@ class EditTaskViewModel(
     private val taskId: String?
 ) : ViewModel() {
 
-    // Prazan / null id znači da kreiramo novi task (POST), inače uređujemo postojeći (PUT)
     val isNewTask: Boolean = taskId.isNullOrBlank()
 
     var title by mutableStateOf("")
@@ -23,7 +22,7 @@ class EditTaskViewModel(
     var body by mutableStateOf("")
         private set
 
-    var isLoading by mutableStateOf(false) // dohvat postojećeg taska
+    var isLoading by mutableStateOf(false)
         private set
 
     var isSaving by mutableStateOf(false)
@@ -69,7 +68,7 @@ class EditTaskViewModel(
             isSaving = true
             errorMessage = null
             val result = if (isNewTask) {
-                repository.createTask(title, body).map { } // Result<String> -> Result<Unit>
+                repository.createTask(title, body).map { }
             } else {
                 repository.updateTask(taskId!!, title, body)
             }
