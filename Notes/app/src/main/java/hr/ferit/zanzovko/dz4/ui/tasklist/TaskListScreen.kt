@@ -14,6 +14,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -22,6 +24,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -73,46 +76,86 @@ fun TaskListScreen(
             )
         }
     ) { paddingValues ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            when {
-                viewModel.isSyncing && tasks.isEmpty() -> {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-                }
-
-                viewModel.errorMessage != null && tasks.isEmpty() -> {
-                    Text(
-                        text = viewModel.errorMessage!!,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.align(Alignment.Center)
+            OutlinedTextField(
+                value = viewModel.query,
+                onValueChange = { viewModel.onQueryChange(it) },
+                placeholder = { Text("Pretraži taskove...") },
+                singleLine = true,
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = "Pretraga"
                     )
-                }
-
-                tasks.isEmpty() -> {
-                    Text(
-                        text = "Nema taskova. Dodaj prvi pomoću +",
-                        color = Color.Gray,
-                        modifier = Modifier.align(Alignment.Center)
-                    )
-                }
-
-                else -> {
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        contentPadding = PaddingValues(vertical = 8.dp)
-                    ) {
-                        items(tasks, key = { it.id }) { task ->
-                            TaskItem(
-                                task = task,
-                                onClick = { onTaskClick(task.id) },
-                                onLongClick = { taskToDelete = task }
+                },
+                trailingIcon = {
+                    if (viewModel.query.isNotEmpty()) {
+                        IconButton(onClick = { viewModel.clearQuery() }) {
+                            Icon(
+                                imageVector = Icons.Default.Clear,
+                                contentDescription = "Očisti pretragu"
                             )
+                        }
+                    }
+                },
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            )
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+            ) {
+                when {
+                    viewModel.isSyncing && tasks.isEmpty() -> {
+                        CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                    }
+
+                    viewModel.errorMessage != null && tasks.isEmpty() -> {
+                        Text(
+                            text = viewModel.errorMessage!!,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.align(Alignment.Center)
+                        )
+                    }
+
+                    tasks.isEmpty() && viewModel.query.isNotEmpty() -> {
+                        Text(
+                            text = "Nema rezultata za \"${viewModel.query}\"",
+                            color = Color.Gray,
+                            modifier = Modifier.align(Alignment.Center)
+                        )
+                    }
+
+                    tasks.isEmpty() -> {
+                        Text(
+                            text = "Nema taskova. Dodaj prvi pomoću +",
+                            color = Color.Gray,
+                            modifier = Modifier.align(Alignment.Center)
+                        )
+                    }
+
+                    else -> {
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            contentPadding = PaddingValues(vertical = 8.dp)
+                        ) {
+                            items(tasks, key = { it.id }) { task ->
+                                TaskItem(
+                                    task = task,
+                                    onClick = { onTaskClick(task.id) },
+                                    onLongClick = { taskToDelete = task }
+                                )
+                            }
                         }
                     }
                 }
